@@ -3,7 +3,7 @@ export const apps = [
     line: 'Learn American Sign Language by signing at your camera.',
     body: 'It tracks the joints of your hand, compares your movement with a reference sign, and tells you when you’ve got it.',
     stack: ['Swift', 'SwiftUI', 'Vision', 'AVFoundation', 'SwiftData', 'Firebase', 'Dynamic time warping'],
-    note: 'Your turn uses the app’s reference signs and its scoring formula. I don’t have fingers, so it only reads my arm, and the moves are drawn a little bigger. The recording is the Mac app with an animated character on camera.',
+    note: 'Your turn uses the app’s reference signs and its scoring formula. I don’t have fingers, so it only reads my arm, and the moves are drawn a little bigger. The recording is the Mac app with animated characters in place of its demo video and the camera.',
     screens: [{ name: 'Your turn', game: true }, { name: 'The Mac app', clip: 'clips/talking-fingers.mp4' }],
     links: [['Code', 'https://github.com/gtiosclub/Talking-Fingers']] },
   { id: 'jotdown', code: '2', name: 'JotDown', device: 'phone',

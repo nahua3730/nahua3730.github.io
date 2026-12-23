@@ -4,11 +4,11 @@ import { reduced, beep } from './kit.js';
 const list = [
   { id: 'jotdown', memory: 'JotDown. We made notes that file themselves.', text: 'Pick up JotDown', at: [-0.1, 8.2, 2] , tip: 'Take the phone from the machine' },
   { id: 'jotdown-watch', memory: 'It worked from my wrist, too.', text: 'Put on the watch', at: [0.85, 8.2, 2], tip: 'It’s beside the phone' },
-  { id: 'jobfinder', memory: 'Job Finder. I led that team, and the class ranked it first.', text: 'Play Job Finder', at: [17.6, 9, 0.6], tip: 'The arcade is past the phone booth' },
+  { id: 'jobfinder', memory: 'Job Finder. I led that team, and the class ranked it first.', text: 'Play Job Finder', at: [23, 9, 4], tip: 'The arcade is past the phone booth' },
   { id: 'cardfolio', memory: 'Cardfolio. I’m still building that one.', text: 'Tap in with Cardfolio', at: [0, 9, 21.4], tip: 'The gate is behind you, by the waiting room' },
-  { id: 'patternlift', memory: 'PatternLift. I built it to coach people through interviews.', text: 'Sit down with PatternLift', at: [-15.8, 5, 2.4], tip: 'The bench is on the left, facing the sea' },
-  { id: 'talking-fingers', memory: 'Talking Fingers. We made an app that can read signs.', text: 'Sign with Talking Fingers', at: [-22.2, 8.9, -0.2], tip: 'The big screen is at the left end' },
-  { id: 'resume', memory: 'Review Tailor, Empathy Bytes, the iOS Club. That’s where I’ve worked.', text: 'Read my résumé', at: [6.7, 7.4, -0.4], tip: 'Tap the timetable by the machine' }
+  { id: 'patternlift', memory: 'PatternLift. I built it to coach people through interviews.', text: 'Sit down with PatternLift', at: [-18, 5.2, 5.2], tip: 'The bench is on the left, facing the sea' },
+  { id: 'talking-fingers', memory: 'Talking Fingers. We made an app that can read signs.', text: 'Sign with Talking Fingers', at: [-27.2, 8.9, 1.7], tip: 'The big screen is at the left end' },
+  { id: 'resume', memory: 'Review Tailor, Empathy Bytes, the iOS Club. That’s where I’ve worked.', text: 'Read my résumé', at: [7.7, 7.4, -0.4], tip: 'Tap the timetable by the machine' }
 ];
 
 export function createQuests(scene, actions) {

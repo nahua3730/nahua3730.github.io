@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { reduced, beep } from './kit.js';
 
 const EYE = 5.6;
-const walls = [[-3.4, 3.4, -1.6, 3.2], [-11.4, -5.4, -1.7, 0.2], [-6, -3.8, -0.6, 1.8], [3.8, 9.6, -1.6, 0.2], [10, 13.6, -2.4, 1.2], [-18.6, -13, 1, 3.4], [14.8, 20.4, -2, 2.2], [-25, -19.2, -1.4, 0.9], [-2.6, -0.9, 19.5, 23.5], [0.9, 2.6, 19.5, 23.5], [-1, 1, 21, 22]];
-const free = (x, z) => x > -25 && x < 25 && z > -2.6 && z < 25.6 && !walls.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
+const walls = [[-3.4, 3.4, -1.6, 3.2], [-12.2, -6.2, -1.7, 0.2], [-6.5, -4.3, 3.1, 5.3], [4.8, 10.6, -1.6, 0.2], [12.3, 16.1, -0.4, 3.6], [-21, -15, 1.6, 6.2], [20.2, 25.8, 1.4, 5.6], [-30.2, -24.2, 0.3, 2.8], [-14.6, -12.4, 7.4, 9.6], [17.4, 19.6, -1.2, 1], [28.4, 30.6, 0.4, 2.6], [-2.6, -0.9, 19.5, 23.5], [0.9, 2.6, 19.5, 23.5], [-1, 1, 21, 22]];
+const free = (x, z) => x > -33 && x < 33 && z > -2.6 && z < 25.6 && !walls.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
 const codes = { KeyW: 'ahead', ArrowUp: 'ahead', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', KeyD: 'right', ArrowLeft: 'left', ArrowRight: 'right' };
 const ease = t => t * t * (3 - 2 * t);
 
@@ -45,7 +45,7 @@ export function createPlayer(camera) {
     return new Promise(done => { trip = { time: 0, seconds, from, to, done }; });
   };
   function move(dx, dz) {
-    player.y = EYE;
+    player.rise = true;
     if (!free(player.x, player.z)) { player.x += dx; player.z += dz; return Math.hypot(dx, dz); }
     const { x, z } = player;
     if (free(x + dx, z)) player.x += dx;
@@ -71,6 +71,8 @@ export function createPlayer(camera) {
       travelled = far > 0.05 ? move(dx / far * speed, dz / far * speed) : 0;
       if (travelled < speed * 0.4 || far <= 0.05) goal = null;
     }
+    if (trip || player.y >= EYE) player.rise = false;
+    if (player.rise) player.y = Math.min(EYE, player.y + dt * 4);
     player.pace += (Math.min(1, travelled / (dt || 1) / 8) - player.pace) * Math.min(1, dt * 9);
     player.stride += travelled;
     if (player.stride - step > 2.6) { step = player.stride; beep(90, 0.06, 'sine', 0.12); }

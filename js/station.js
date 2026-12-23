@@ -131,8 +131,8 @@ export function createStation(scene, apps, actions) {
   light.position.set(sun.x * 60, 17, -60);
   light.target.position.set(2, 0, 2);
   light.castShadow = true;
-  light.shadow.mapSize.set(2048, 2048);
-  Object.assign(light.shadow.camera, { left: -26, right: 26, top: 20, bottom: -14, near: 10, far: 130 });
+  light.shadow.mapSize.set(3072, 2048);
+  Object.assign(light.shadow.camera, { left: -35, right: 35, top: 20, bottom: -14, near: 10, far: 130 });
   light.shadow.bias = -0.0006;
   light.shadow.normalBias = 0.05;
   scene.add(light, light.target, new THREE.HemisphereLight('#7c93b8', '#4a2c26', 1.25));
@@ -163,7 +163,7 @@ export function createStation(scene, apps, actions) {
   [-6.5, -8.9].forEach(z => scene.add(box(160, 0.16, 0.14, rail, 0, -2.55, z, 0.02)));
 
   const green = material('#234a42', 0.45, 0.25), wood = material('#7a4a2c', 0.7), steel = material('#5c6664', 0.4, 0.6);
-  for (let x = -27; x <= 27; x += 9) {
+  for (let x = -36; x <= 27; x += 9) {
     const post = x + 4.5;
     scene.add(box(0.34, 10, 0.34, green, post, 5, -1.9, 0.05), box(0.6, 0.5, 0.6, green, post, 0.25, -1.9, 0.05));
     [-1, 1].forEach(dir => { const brace = box(0.16, 2.1, 0.16, green, post + dir * 0.72, 9, -1.9, 0.03); brace.rotation.z = -dir * 0.78; scene.add(brace); });
@@ -173,8 +173,8 @@ export function createStation(scene, apps, actions) {
     bulb.castShadow = shade.castShadow = false;
     scene.add(shade, bulb, box(0.03, 1.2, 0.03, steel, x, 9.3, 0.4, 0.01));
   }
-  [-18, -9, 0, 9, 18].forEach(x => {
-    const lamp = new THREE.PointLight('#ffbf7a', 22, 15, 1.7);
+  [-27, -14, 0, 14, 24].forEach(x => {
+    const lamp = new THREE.PointLight('#ffbf7a', 26, 18, 1.7);
     lamp.position.set(x, 8, 1.6);
     scene.add(lamp);
   });
@@ -184,10 +184,10 @@ export function createStation(scene, apps, actions) {
   scene.add(roof);
   for (let x = -38; x <= 38; x += 2) scene.add(box(0.14, 0.24, 11.6, wood, x, 10.32, 1.8, 0.02));
 
-  for (let i = -3; i <= 3; i++) scene.add(box(0.22, 15, 0.22, steel, i * 22 + 11, 4.5, -11.6, 0.03), box(4.6, 0.14, 0.14, steel, i * 22 + 11, 10.9, -10, 0.02));
+  for (let i = -3; i <= 3; i++) scene.add(box(0.22, 15, 0.22, steel, i * 22 + 13, 4.5, -11.6, 0.03), box(4.6, 0.14, 0.14, steel, i * 22 + 13, 10.9, -10, 0.02));
   [11.4, 10.4, 7.9].forEach((y, k) => {
     const points = [];
-    for (let i = -7; i <= 6; i++) for (let t = 0; t < 1; t += 0.125) points.push(new THREE.Vector3((i + t) * 11, y - Math.sin(t * Math.PI) * 0.35, -9.8 - k * 0.5));
+    for (let i = -7; i <= 6; i++) for (let t = 0; t < 1; t += 0.125) points.push(new THREE.Vector3((i + t) * 11 + 2, y - Math.sin(t * Math.PI) * 0.35, -9.8 - k * 0.5));
     scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color: '#1a1b1f' })));
   });
 
@@ -210,7 +210,7 @@ export function createStation(scene, apps, actions) {
   const press = (group, action, hint) => { group.userData = { press: action, hint }; hits.push(group); scene.add(group); return group; };
 
   const signboard = new THREE.Group();
-  signboard.position.set(-8.4, 0, -0.9);
+  signboard.position.set(-9.2, 0, -0.9);
   signboard.add(box(5.4, 2.5, 0.22, material('#f3ead9', 0.5), 0, 4.7, 0, 0.06), box(0.2, 6, 0.2, green, -2.45, 3, -0.12, 0.03), box(0.2, 6, 0.2, green, 2.45, 3, -0.12, 0.03));
   signboard.add(plank(5.2, 2.3, (c, w, h) => {
     c.fillStyle = '#fbf4e6'; c.fillRect(0, 0, w, h);
@@ -224,12 +224,12 @@ export function createStation(scene, apps, actions) {
   scene.add(signboard);
   [[-1, 'github', 'GitHub'], [1, 'linkedin', 'LinkedIn']].forEach(([dir, id, hint]) => {
     const hit = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 0.4), new THREE.MeshBasicMaterial({ visible: false }));
-    hit.position.set(-8.4 + dir * 1.32, 4.7, -0.7);
+    hit.position.set(-9.2 + dir * 1.32, 4.7, -0.7);
     press(hit, () => actions.go(id), hint);
   });
 
   const post = new THREE.Group();
-  post.position.set(-4.9, 0, 0.5);
+  post.position.set(-5.4, 0, 4.2);
   const red = material('#b9301c', 0.35, 0.1);
   post.add(mesh(new THREE.CylinderGeometry(0.62, 0.62, 2.7, 40), red, 0, 1.75, 0), mesh(new THREE.CylinderGeometry(0.74, 0.74, 0.4, 40), red, 0, 0.2, 0), mesh(new THREE.SphereGeometry(0.74, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), red, 0, 3.1, 0), mesh(new THREE.CylinderGeometry(0.74, 0.74, 0.14, 40), red, 0, 3.05, 0));
   post.children[2].scale.y = 0.5;
@@ -238,10 +238,10 @@ export function createStation(scene, apps, actions) {
   letter.rotation.z = 0.08;
   post.add(letter, plank(0.76, 0.42, (c, w, h) => { c.fillStyle = '#fbf4e6'; c.fillRect(0, 0, w, h); c.fillStyle = '#b9301c'; c.textAlign = 'center'; c.font = font(h * 0.52, 700); c.fillText('Email', w / 2, h * 0.68); }, 0, 2, 0.632, false, 400));
   press(post, () => actions.contact('email'), 'Email me');
-  post.userData.stand = [-4.9, 6.5];
+  post.userData.stand = [-5.4, 10];
 
   const board = new THREE.Group();
-  board.position.set(6.7, 0, -0.8);
+  board.position.set(7.7, 0, -0.8);
   board.add(box(5.3, 4.3, 0.26, green, 0, 4.4, 0, 0.08), box(0.2, 2.4, 0.2, green, -2.2, 1.2, 0, 0.03), box(0.2, 2.4, 0.2, green, 2.2, 1.2, 0, 0.03));
   board.add(plank(5, 4, (c, w, h) => {
     c.fillStyle = '#0d1714'; c.fillRect(0, 0, w, h);
@@ -257,10 +257,11 @@ export function createStation(scene, apps, actions) {
     });
   }, 0, 4.4, 0.135, true));
   press(board, () => actions.resume(), 'Print my résumé');
-  board.userData.stand = [6.7, 7.5];
+  board.userData.stand = [7.7, 7.5];
 
   const booth = new THREE.Group();
-  booth.position.set(11.8, 0, -0.6);
+  booth.position.set(14.2, 0, 1.6);
+  booth.rotation.y = -0.35;
   const frame = material('#1c5f54', 0.4, 0.2);
   [[-1.2, -1.1], [1.2, -1.1], [-1.2, 1.1], [1.2, 1.1]].forEach(([x, z]) => booth.add(box(0.18, 6.6, 0.18, frame, x, 3.3, z, 0.03)));
   booth.add(box(2.8, 0.75, 2.6, frame, 0, 6.7, 0, 0.1), box(2.6, 0.2, 2.4, frame, 0, 0.1, 0, 0.03), box(2.3, 6.2, 0.08, frame, 0, 3.4, -1.1, 0.02));
@@ -276,8 +277,17 @@ export function createStation(scene, apps, actions) {
   boothLight.position.set(0, 5.9, 0.3);
   booth.add(boothLight);
   press(booth, () => actions.contact('email'), 'Say hello');
-  booth.userData.stand = [11.8, 7];
+  booth.userData.stand = [13.4, 9.2];
 
+  const leaf = material('#2f6b4a', 0.8), moss = material('#417f4c', 0.8), clay = material('#a4553a', 0.8);
+  [[-13.5, 8.5, 1], [18.5, -0.1, 1.15], [29.5, 1.5, 0.9]].forEach(([x, z, size]) => {
+    const plant = new THREE.Group();
+    plant.position.set(x, 0, z);
+    plant.scale.setScalar(size);
+    plant.add(mesh(new THREE.CylinderGeometry(0.72, 0.55, 1.1, 32), clay, 0, 0.55, 0), mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.18, 32), clay, 0, 1.12, 0), mesh(new THREE.CylinderGeometry(0.08, 0.11, 1.6, 12), wood, 0, 1.8, 0));
+    [[0, 3, 0, 0.8], [-0.5, 2.5, 0.2, 0.55], [0.5, 2.6, 0.1, 0.58], [0.1, 2.5, -0.45, 0.55], [0.1, 3.6, 0.05, 0.5]].forEach(([dx, y, dz, r], i) => plant.add(mesh(new THREE.IcosahedronGeometry(r, 1), i % 2 ? moss : leaf, dx, y, dz)));
+    scene.add(plant);
+  });
 
   const wall = new THREE.Group();
   wall.position.z = 27;
@@ -300,7 +310,7 @@ export function createStation(scene, apps, actions) {
   title.rotation.y = Math.PI;
   wall.add(title);
   scene.add(wall);
-  [-26, 26].forEach(x => {
+  [-34, 34].forEach(x => {
     [1.6, 3].forEach(y => scene.add(box(0.14, 0.14, 30, green, x, y, 11.6, 0.03)));
     for (let z = -3; z <= 27; z += 5) scene.add(box(0.24, 3.4, 0.24, green, x, 1.7, z, 0.04));
   });

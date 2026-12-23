@@ -219,6 +219,10 @@ dialog form button,.paper button{background:#1b1b1b;color:#fff;border-radius:99p
   #turn{font-size:15px;top:52px;padding:4px 0}
 }
 @media(min-width:700px) and (max-height:480px){
+  #quests[open]:not(.big){width:520px;z-index:4}
+  #quests[open]:not(.big) ol{columns:2}
+  #quests[open]:not(.big) li{break-inside:avoid}
+  #quests[open]:not(.big) li button{min-height:30px;font-size:16px}
   #end{margin-right:16px;width:360px;padding:20px 24px;font-size:16px}
   #end h2{font-size:30px;margin-bottom:8px}
 }

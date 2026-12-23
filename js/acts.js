@@ -336,7 +336,7 @@ export function createActs({ ask, sign, camera, player, station, machine, places
       this.device = small() ? hero.phone : hero.laptop;
       this.device.show(texture);
       const seat = places.bench.group.position;
-      await player.glide(seat.x, 0.2, 0, 0);
+      if (Math.hypot(player.x - seat.x, player.z - seat.z) > 1) await player.glide(seat.x + 3.6, seat.z - 1.2, 0, 0);
       await player.glide(seat.x, seat.z - 0.2, 0.02, 0, 4.1);
       places.bench.laptop.group.visible = false;
       const f = this.area(), { point } = centre(f), low = point.clone().add(V(0, -3.6, 0));
@@ -365,7 +365,7 @@ export function createActs({ ask, sign, camera, player, station, machine, places
       await tween(0.45, t => { this.device.group.position.copy(point).add(V(0, -3.6 * t, 0)); dim(from, 0, t); lamp.intensity = (1 - t) * 4; });
       this.device.group.visible = false;
       places.bench.laptop.group.visible = true;
-      await player.glide(player.x, 0.2, 0, 0);
+      await player.glide(player.x, player.z, 0.06, 0, 4.1);
     }
   };
 

@@ -87,18 +87,19 @@ function createBench() {
   group.rotation.y = Math.PI;
   const laptop = createDevice('laptop');
   laptop.group.scale.setScalar(1.15);
-  laptop.group.position.set(-1, 2.66, 0.05);
+  laptop.group.position.set(0, 2.7, 2.2);
   laptop.group.rotation.y = Math.PI;
-  group.add(laptop.group);
+  group.add(laptop.group, box(3, 0.12, 1.7, wood, 0, 1.94, 2.35, 0.04), box(2.5, 0.1, 0.1, green, 0, 0.5, 2.35, 0.02));
+  [-1.25, 1.25].forEach(x => group.add(box(0.12, 1.9, 0.12, green, x, 0.95, 2.35, 0.03), box(0.16, 0.12, 1.4, green, x, 0.06, 2.35, 0.03)));
   return { group, laptop };
 }
 
 export function createPlaces(scene, apps, pick, view) {
   const arcade = createArcade(view), display = createDisplay(), gate = createGate(), bench = createBench();
-  at(arcade.group, 17.6, 0, 0);
-  at(display.group, -22.2, 0, -0.4);
+  at(arcade.group, 23, 0, 3.4);
+  at(display.group, -27.2, 0, 1.5);
   at(gate.group, 0, 0, 21.5);
-  at(bench.group, -15.8, 0, 2.4);
+  at(bench.group, -18, 0, 5.2);
   const hits = [['jobfinder', arcade, 'Play Job Finder'], ['talking-fingers', display, 'Sign with Talking Fingers'], ['cardfolio', gate, 'Tap in with Cardfolio'], ['patternlift', bench, 'Sit down with PatternLift']].map(([id, place, hint]) => {
     place.group.userData = { press: () => pick(apps.findIndex(app => app.id === id)), hint };
     scene.add(place.group);
