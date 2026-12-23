@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>JotDown</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{font:17px/1.4 -apple-system,"SF Pro Text","Helvetica Neue",sans-serif;color:#6b6b8a;background:radial-gradient(55% 45% at 72% 42%,#f1e4ec,#d9d5e9 45%,#c6d9ea 100%)}
+button,textarea,input{font:inherit;color:inherit;border:0;background:none;outline:0}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #6c63d4;outline-offset:2px;border-radius:12px}
+main{height:100%;padding:112px 0 100px;display:flex;flex-direction:column}
+main[hidden]{display:none}
+header{display:flex;align-items:center;padding:0 30px;height:84px;flex:none}
+.logo{font-size:48px;line-height:.75;color:#fff;letter-spacing:-.03em;margin-right:auto}
+#save{width:48px;height:48px;font-size:34px;font-weight:200;color:#4f6a8c}
+#save:disabled{opacity:.35}
+#cards{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 32px;scrollbar-width:none;flex:1;min-height:0;scroll-padding:32px}
+.card{flex:none;width:251px;border-radius:30px;background:rgb(255 255 255/.61);box-shadow:0 2px 8px rgb(0 0 0/.05);padding:23px 16px 18px;display:flex;flex-direction:column;font-size:24px;line-height:1.45;scroll-snap-align:start}
+.card p{flex:1;overflow:hidden}
+.card footer{display:flex;justify-content:space-between;font-size:16px;font-style:italic}
+.card.new{animation:drop .6s cubic-bezier(.2,.9,.3,1)}
+.card.new footer span:last-child{animation:file 1s .5s both}
+@keyframes drop{from{translate:0 -40px;opacity:0}}
+@keyframes file{from{opacity:0;translate:16px 0}}
+#write{width:337px;padding:26px 28px 18px}
+#text{flex:1;resize:none;font-size:24px;line-height:1.45;color:#5a6f8c;width:100%}
+#text::placeholder,#ask::placeholder{color:#8f8fae}
+#tries{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:16px}
+#tries button{min-height:40px;padding:6px 14px;border-radius:20px;background:rgb(255 255 255/.7);text-align:left}
+#count{display:flex;justify-content:space-between;color:#4f6a8c;padding:8px 30px 0;flex:none;font-size:15px;line-height:1.1}
+#count b{display:block;font-size:34px;font-weight:400}
+nav{position:fixed;left:10px;right:10px;bottom:12px;display:flex;justify-content:space-between}
+nav div,nav>button{background:rgb(236 247 254/.94);border-radius:40px;box-shadow:0 2px 10px rgb(60 80 120/.1)}
+nav button{width:92px;height:62px;border-radius:40px;color:#101828;display:inline-grid;place-items:center}
+nav>button{width:62px}
+nav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:#0a7be0}
+nav div [aria-current]{background:#d6e6ee}
+h1{font-size:38px;color:#57557a;padding:0 32px;letter-spacing:-.02em;flex:none}
+#words{position:relative;flex:1;min-height:0}
+#words span{position:absolute;translate:-50% -50%;padding:5px 12px;border-radius:14px;background:rgb(222 228 244/.9);box-shadow:0 2px 6px rgb(40 50 90/.22);font-size:13px;font-weight:600;color:#3d3d52;transition:left .7s,top .7s,opacity .7s,scale .7s}
+#words.think span{left:50%!important;top:46%!important;opacity:0;scale:.3}
+#orb{position:absolute;left:50%;top:46%;translate:-50% -50%;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 50% 108%,#ff62ff,transparent 46%),radial-gradient(circle at 45% 12%,#a99bd0,transparent 50%),#7a3c9c;box-shadow:0 12px 34px rgb(190 60 220/.4);transition:scale .7s}
+.think #orb{scale:1.25;animation:hum .5s infinite alternate}
+@keyframes hum{to{filter:brightness(1.2)}}
+#answer{margin:20px 26px;padding:24px;border-radius:30px;background:rgb(240 238 247/.95);box-shadow:0 6px 18px rgb(60 60 110/.18);flex:none;display:grid;gap:12px;font-size:20px;color:#4f4d6d;max-height:420px;overflow:auto}
+#answer small{font-size:15px}
+#answer[hidden]{display:none}
+#box{display:flex;margin:10px 20px 0;background:rgb(255 255 255/.75);border-radius:28px;padding:4px 6px 4px 20px;flex:none}
+#ask{flex:1;min-width:0;height:48px;font-size:18px}
+#go{padding:0 18px;border-radius:24px;background:#6c63d4;color:#fff;font-weight:600}
+#groups{padding:16px 26px;display:grid;gap:12px;overflow:auto}
+#groups details{background:rgb(255 255 255/.61);border-radius:24px;padding:6px 20px}
+#groups summary{min-height:48px;display:flex;justify-content:space-between;align-items:center;font-size:21px;cursor:pointer;list-style:none}
+#groups summary::-webkit-details-marker{display:none}
+#groups li{padding:10px 0;border-top:1px solid rgb(107 107 138/.2)}
+#groups ul{list-style:none;padding:0 0 8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+  <header><div class="logo">jot<br>down</div><button id="save" type="button" aria-label="Save note" disabled>✓</button></header>
+  <div id="cards"></div>
+  <div id="count"><span><b></b>notes</span><span style="text-align:right"><b>Today</b>date</span></div>
+</main>
+<main id="folders" hidden><h1>categories</h1><div id="groups"></div></main>
+<main id="search" hidden>
+  <h1>search</h1>
+  <div id="answer" aria-live="polite" hidden></div>
+  <div id="words"><div id="orb"></div></div>
+  <div id="box"><input id="ask" aria-label="Ask your notes" placeholder="Ask your notes" autocomplete="off" value="What should I pack for Lisbon?"><button id="go" type="button">Ask</button></div>
+</main>
+<nav aria-label="JotDown">
+  <div><button data-tab="home" type="button" aria-label="Home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg></button><button data-tab="folders" type="button" aria-label="Categories"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="13" height="11" rx="3"/><path d="M19 9a3 3 0 0 1 2 3v6a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3"/></svg></button></div>
+  <button data-tab="search" type="button" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button>
+</nav>
+<script type="module">
+import { all, add, find, cloud, time, categories, make } from './notes.js';
+const $ = id => document.getElementById(id);
+const tries = ['Custard tarts in Lisbon, go before ten', 'Fix the login bug before the demo', 'Stretch after the long train ride'];
+let typing = 0;
+function cards(fresh) {
+  const write = make('div', '', { className: 'card', id: 'write' });
+  const text = make('textarea', '', { id: 'text', placeholder: 'What’s on your mind?', maxLength: 250 });
+  text.setAttribute('aria-label', 'Write a note');
+  const ideas = make('div', '', { id: 'tries' });
+  tries.forEach(idea => ideas.append(make('button', idea, { type: 'button', onclick: () => type(idea) })));
+  text.addEventListener('input', () => { clearInterval(typing); $('save').disabled = !text.value.trim(); });
+  text.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); keep(); } });
+  write.append(text, ideas);
+  $('cards').replaceChildren(write, ...all().map((note, i) => {
+    const card = make('article', '', { className: i === 0 && fresh ? 'card new' : 'card' }), foot = make('footer');
+    foot.append(make('span', time(note)), make('span', `${note.category} →`));
+    card.append(make('p', note.text), foot);
+    return card;
+  }));
+  $('count').querySelector('b').textContent = all().length;
+  $('save').disabled = true;
+}
+function type(idea) {
+  clearInterval(typing);
+  const text = $('text');
+  let i = 0;
+  typing = setInterval(() => { text.value = idea.slice(0, ++i); if (i % 3 === 0) dispatchEvent(new Event('paw')); if (i >= idea.length) { clearInterval(typing); $('save').disabled = false; $('save').focus(); } }, 28);
+}
+function keep() {
+  const value = $('text').value;
+  if (!value.trim()) return;
+  clearInterval(typing);
+  add(value);
+  cards(true);
+  $('cards').scrollTo({ left: $('cards').children[1].offsetLeft - 32, behavior: 'instant' });
+}
+$('save').addEventListener('click', keep);
+function groups() {
+  $('groups').replaceChildren(...categories.map(name => {
+    const mine = all().filter(note => note.category === name), box = make('details'), head = make('summary'), list = make('ul');
+    head.append(make('span', name), make('span', String(mine.length)));
+    list.append(...mine.map(note => make('li', note.text)));
+    box.append(head, list);
+    return box;
+  }));
+}
+function scatter() {
+  $('words').className = '';
+  $('words').replaceChildren($('orb'), ...cloud().map((word, i, list) => {
+    const a = i / list.length * Math.PI * 2 + (i % 2) * 0.1, far = i % 2 ? 1 : 0.76, tag = make('span', word);
+    tag.style.left = `${50 + Math.cos(a) * 37 * far}%`;
+    tag.style.top = `${46 + Math.sin(a) * 45 * far}%`;
+    return tag;
+  }));
+}
+$('go').addEventListener('click', () => {
+  if (!$('ask').value.trim()) return;
+  $('answer').hidden = true;
+  scatter();
+  requestAnimationFrame(() => requestAnimationFrame(() => $('words').classList.add('think')));
+  setTimeout(() => {
+    const found = find($('ask').value);
+    $('answer').replaceChildren(...(found.length ? [make('small', 'From your notes'), ...found.map(note => make('p', note.text))] : [make('p', 'Nothing in your notes about that yet.')]));
+    $('answer').hidden = false;
+    $('words').replaceChildren($('orb'));
+  }, 1300);
+});
+$('ask').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) $('go').click(); });
+document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => {
+  document.querySelectorAll('[data-tab]').forEach(b => { b.removeAttribute('aria-current'); $(b.dataset.tab).hidden = b !== tab; });
+  tab.setAttribute('aria-current', 'page');
+  if (tab.dataset.tab === 'home') cards();
+  if (tab.dataset.tab === 'folders') groups();
+  if (tab.dataset.tab === 'search') { $('answer').hidden = true; scatter(); }
+}));
+cards();
+if (location.hash === '#search') document.querySelector('[data-tab=search]').click();
+</script>
+</body>
+</html>

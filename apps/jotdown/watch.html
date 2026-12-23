@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>JotDown on Apple Watch</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:#fff;overflow:hidden;font:16px/1.25 -apple-system,"SF Compact Text","Helvetica Neue",sans-serif}
+button,input{font:inherit;color:inherit;border:0;outline:0}
+button{cursor:pointer;background:#222224;border-radius:24px;min-height:46px}
+:focus-visible{box-shadow:0 0 0 2px #fff}
+header{height:34px;display:flex;justify-content:space-between;align-items:end;padding:0 26px 0 20px;font-size:15px;font-weight:600}
+header button{background:none;min-height:30px;color:#4f9dff;padding:0 4px;font-weight:600}
+main{height:calc(100% - 34px);padding:6px 12px 14px;display:flex;flex-direction:column;gap:7px;overflow:auto;scrollbar-width:none}
+h1{font-size:29px;text-align:center;margin:12px 0 16px}
+.wide{width:100%;color:#3d95ff;font-weight:500}
+.wide::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#3d95ff;color:#000;margin-right:8px;font-weight:700;line-height:1}
+.row{display:flex;gap:7px}
+.row button{flex:1}
+.find{flex:0 0 52px!important;color:#ffd60a;font-size:20px}
+input{width:100%;height:42px;border-radius:12px;background:#222224;padding:0 12px;flex:none}
+input::placeholder{color:#a0a0a6}
+small{text-align:center;color:#a0a0a6;font-size:14px}
+.red{background:#ff453a;color:#000}.blue{background:#0a84ff;color:#000}.gold{background:#ffd60a;color:#000}
+.red,.blue,.gold{font-weight:600;min-height:40px}
+button:disabled{opacity:.4}
+li{background:#1c1c1e;border-radius:12px;padding:10px 12px;margin-bottom:6px}
+ul{list-style:none;padding:0}
+.idea{text-align:left;padding:7px 14px;flex:none;min-height:40px;font-size:15px;border-radius:14px}
+</style>
+</head>
+<body>
+<header><span id="left"></span><span id="clock"></span></header>
+<main></main>
+<script type="module">
+import { all, add, find, make } from './notes.js';
+const main = document.querySelector('main'), left = document.getElementById('left');
+const tick = () => { document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/ [AP]M/, ''); };
+tick(); setInterval(tick, 5000);
+const button = (text, className, onclick, name) => { const b = make('button', text, { type: 'button', className, onclick }); if (name) b.setAttribute('aria-label', name); return b; };
+function page(title, back, ...parts) {
+  left.replaceChildren(back ? button(`‹ ${title}`, '', back, `Back from ${title}`) : '');
+  main.replaceChildren(...parts);
+  main.scrollTop = 0;
+}
+const row = (...parts) => { const r = make('div', '', { className: 'row' }); r.append(...parts); return r; };
+function home() {
+  page('', null, make('h1', 'JotDown'), button('Add Thought', 'wide', entry), row(button('Thoughts', '', () => list('Thoughts', all(), home)), button('⌕', 'find', search, 'Search')));
+}
+function entry() {
+  const input = make('input', '', { placeholder: 'What’s on your mind?', maxLength: 250 }), count = make('small', '0/250');
+  input.setAttribute('aria-label', 'Thought');
+  const update = () => { count.textContent = `${input.value.length}/250`; save.disabled = !input.value.trim(); };
+  const keep = () => { if (!input.value.trim()) return; add(input.value); list('Thoughts', all(), home); };
+  const save = button('Add', 'blue', keep), clear = button('Clear', 'red', () => { input.value = ''; update(); });
+  input.addEventListener('input', update);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) keep(); });
+  const ideas = ['Buy tram tickets for the hills', 'Call the dentist'].map(text => button(text, 'idea', () => { input.value = text; update(); }));
+  page('Add Thought', home, input, count, row(clear, save), ...ideas);
+  update();
+}
+function list(title, notes, back) {
+  const items = make('ul');
+  items.append(...(notes.length ? notes.map(note => make('li', note.text)) : [make('li', 'No thoughts yet')]));
+  page(title, back, items);
+}
+function search() {
+  const input = make('input', '', { placeholder: 'Search Thoughts', value: 'Lisbon' });
+  input.setAttribute('aria-label', 'Search thoughts');
+  const go = () => { if (input.value.trim()) list('Results', find(input.value), search); };
+  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) go(); });
+  page('Search', home, input, row(button('Clear', 'red', () => { input.value = ''; }), button('Search', 'gold', go)));
+}
+home();
+</script>
+</body>
+</html>

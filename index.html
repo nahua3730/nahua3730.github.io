@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Na Hua</title>
+<meta name="description" content="Na Hua is a software engineer at Georgia Tech. Walk along a seaside station and try the apps in the vending machine.">
+<meta property="og:title" content="Na Hua">
+<meta property="og:description" content="A seaside station with a vending machine full of apps you can try.">
+<meta property="og:image" content="https://na-hua.me/og.jpg">
+<meta property="og:url" content="https://na-hua.me/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b2a3a">
+<link rel="icon" href="favicon.svg">
+<link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body class="title">
+<div id="lids" aria-hidden="true"><i></i><i></i></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<main id="home">
+  <h1>Na Hua</h1>
+  <p class="who">Who am I?</p>
+  <p class="plot">I just woke up on a train platform. I can’t remember my name, or anything I’ve made.</p>
+  <p class="row"><button id="start" type="button">Get up</button><button type="button" data-open="end">Skip the story</button></p>
+</main>
+
+<details id="quests">
+  <summary><span id="quest-title">Memories</span><span id="quest-now"></span><span id="quest-count"></span></summary>
+  <h2>If you wake up and can’t remember who you are, start here</h2>
+  <ol></ol>
+  <p class="keys">Walk with WASD or the arrow keys. Drag to look around. Click what glows.</p>
+  <p class="touch">Walk with the stick. Drag to look around. Tap what glows.</p>
+  <button id="tuck" type="button">Keep the note</button>
+  <button id="quest-reset" type="button">Forget everything</button>
+</details>
+
+<button id="turn" type="button" hidden></button>
+<div id="story" role="status" hidden>
+  <p id="line"></p>
+  <button id="take" type="button" hidden>Pick it up</button>
+  <button id="skip" type="button">Skip</button>
+</div>
+
+<div id="stick" aria-hidden="true"><i></i></div>
+
+<nav id="bar" aria-label="Apps and contact">
+  <ul>
+    <li><a data-app="talking-fingers" href="clips/talking-fingers.mp4">Talking Fingers</a></li>
+    <li><a data-app="jotdown" href="clips/jotdown-note.mp4">JotDown</a></li>
+    <li><a data-app="jobfinder" href="apps/jobfinder/index.html">Job Finder</a></li>
+    <li><a data-app="patternlift" href="apps/patternlift/practice-setup.html">PatternLift</a></li>
+    <li><a data-app="cardfolio" href="apps/cardfolio/index.html">Cardfolio</a></li>
+  </ul>
+  <p><button type="button" data-open="receipt">Résumé</button><button type="button" data-open="contact">Contact</button><a class="icon" href="https://github.com/nahua3730" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a class="icon" href="https://www.linkedin.com/in/na-hua" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a></p>
+</nav>
+
+<section id="app" aria-labelledby="app-name" hidden>
+  <header>
+    <button id="back" type="button">Put it back</button>
+    <span><button id="prev" type="button" aria-label="Previous app">←</button><button id="next" type="button" aria-label="Next app">→</button></span>
+  </header>
+  <div id="glass"></div>
+  <div id="info">
+    <h2 id="app-name" tabindex="-1"></h2>
+    <p id="app-line"></p>
+    <div id="screens" role="group" aria-label="Screens"></div>
+    <div id="play" hidden>
+      <p id="play-word"><strong></strong><span></span></p>
+      <p id="play-text" aria-live="polite"></p>
+      <p class="buttons"><button id="play-go" type="button"></button><button id="play-show" type="button">Show me</button></p>
+      <p class="keys">Move my paw with the arrow keys or WASD, or drag it.</p>
+      <p class="touch">Drag anywhere to move my paw.</p>
+    </div>
+    <p id="app-body"></p>
+    <div id="built"><h3>Built with</h3><ul id="stack"></ul></div>
+    <p id="actions"><a id="full" target="_blank" rel="noopener">Open full size</a><span id="links"></span><button id="swap" type="button" hidden></button><button id="pause" type="button" hidden></button></p>
+    <p id="app-note"></p>
+  </div>
+</section>
+
+<dialog id="receipt" aria-labelledby="receipt-title">
+  <div class="paper">
+    <h2 id="receipt-title" tabindex="-1" autofocus>Na Hua</h2>
+    <p>Computer Science, Georgia Tech, December 2027<br>Threads in Intelligence and Information Internetworks</p>
+    <p><a class="pdf" href="Na_Hua_Resume.pdf" download>Download PDF</a></p>
+    <h3>Work</h3>
+    <dl>
+      <dt>Review Tailor <span>May 2026 to now</span></dt>
+      <dd>Software engineering intern. Built the lifecycle email system, PDF and DOCX export from scratch, and passwordless sign-in.</dd>
+      <dt>Empathy Bytes <span>Jan 2026 to now</span></dt>
+      <dd>Web developer on the 30th anniversary site for the Atlanta 1996 Olympics. Moved the photo gallery into a CMS so editors can update it without code.</dd>
+      <dt>Georgia Tech iOS Club <span>Aug 2025 to May 2026</span></dt>
+      <dd>iOS developer on Talking Fingers and JotDown. Both are here in the station.</dd>
+    </dl>
+    <h3>Also made</h3>
+    <dl>
+      <dt>PatternLift <span>2026</span></dt>
+      <dd>An AI interview coach with 11 patterns, a 150-problem roadmap and more than 120 automated tests.</dd>
+      <dt><a href="https://github.com/nahua3730/JobFinder">Job Finder</a> <span>2026</span></dt>
+      <dd>Led the project. Ranked first in course peer evaluations.</dd>
+    </dl>
+    <h3>Works with</h3>
+    <p>Python, Java, C, C++, Swift, TypeScript, Go, SQL. React, Next.js, Django, Gatsby, SwiftUI, Node.js, PostgreSQL, Supabase, Firebase.</p>
+    <p class="total"><span>Total</span><span>Free</span></p>
+    <h3>Contact</h3>
+    <p><a href="mailto:nahua3730@gmail.com">nahua3730@gmail.com</a><br><a href="https://www.linkedin.com/in/na-hua">linkedin.com/in/na-hua</a><br><a href="https://github.com/nahua3730">github.com/nahua3730</a></p>
+    <form method="dialog"><button>Tear off</button></form>
+  </div>
+</dialog>
+
+<dialog id="contact" aria-labelledby="contact-title">
+  <h2 id="contact-title">Say hello</h2>
+  <dl>
+    <dt>Email</dt>
+    <dd><a id="email" href="mailto:nahua3730@gmail.com">nahua3730@gmail.com</a><button type="button" data-copy="nahua3730@gmail.com">Copy</button></dd>
+    <dt>LinkedIn</dt>
+    <dd><a href="https://www.linkedin.com/in/na-hua" target="_blank" rel="noopener">linkedin.com/in/na-hua</a></dd>
+    <dt>GitHub</dt>
+    <dd><a href="https://github.com/nahua3730" target="_blank" rel="noopener">github.com/nahua3730</a></dd>
+  </dl>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog id="end" aria-labelledby="end-title">
+  <h2 id="end-title">I’m Na Hua</h2>
+  <p>I study Computer Science at Georgia Tech. I have a passion for building things people can play with, and experience across web, iOS and backend.</p>
+  <p id="end-train" hidden>My train is here. If you’d like to talk, I’d love to hear from you.</p>
+  <p class="row"><button type="button" data-open="contact">Say hello</button><a href="Na_Hua_Resume.pdf" download>Download résumé</a></p>
+  <form method="dialog"><button>Look around the station</button></form>
+</dialog>
+
+<button id="sound" type="button" aria-pressed="false">Sound off</button>
+<p id="hint" aria-hidden="true"></p>
+<p id="live" role="status"></p>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
