@@ -2,13 +2,10 @@ import * as THREE from 'three';
 import { reduced, beep } from './kit.js';
 
 const EYE = 5.6;
-const walls = [[-3.4, 3.4, -1.6, 3.2], [-12.2, -6.2, -1.7, 0.2], [-6.5, -4.3, 3.1, 5.3], [4.8, 10.6, -1.6, 0.2], [12.3, 16.1, -0.4, 3.6], [-21, -15, 1.6, 6.2], [20.2, 25.8, 1.4, 5.6], [-30.2, -24.2, 0.3, 2.8], [-14.6, -12.4, 7.4, 9.6], [17.4, 19.6, -1.2, 1], [28.4, 30.6, 0.4, 2.6], [-2.6, -0.9, 19.5, 23.5], [0.9, 2.6, 19.5, 23.5], [-1, 1, 21, 22]];
-const free = (x, z) => x > -33 && x < 33 && z > -2.6 && z < 25.6 && !walls.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
 const codes = { KeyW: 'ahead', ArrowUp: 'ahead', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', KeyD: 'right', ArrowLeft: 'left', ArrowRight: 'right' };
 const ease = t => t * t * (3 - 2 * t);
 
-
-export function createPlayer(camera) {
+export function createPlayer(camera, open) {
   const player = { x: 0, z: 12, yaw: 0, pitch: 0, roll: 0, moved: false, pace: 0, stride: 0, y: EYE, stick: null };
   const keys = new Set();
   let trip = null, goal = null, step = 0;
@@ -46,10 +43,10 @@ export function createPlayer(camera) {
   };
   function move(dx, dz) {
     player.rise = true;
-    if (!free(player.x, player.z)) { player.x += dx; player.z += dz; return Math.hypot(dx, dz); }
+    if (!open(player.x, player.z)) { player.x += dx; player.z += dz; return Math.hypot(dx, dz); }
     const { x, z } = player;
-    if (free(x + dx, z)) player.x += dx;
-    if (free(player.x, z + dz)) player.z += dz;
+    if (open(x + dx, z)) player.x += dx;
+    if (open(player.x, z + dz)) player.z += dz;
     return Math.hypot(player.x - x, player.z - z);
   }
   player.update = dt => {

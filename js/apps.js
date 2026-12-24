@@ -39,7 +39,7 @@ export const apps = [
   { id: 'cardfolio', code: '5', name: 'Cardfolio', device: 'laptop',
     line: 'Tells a household what to do next with its credit cards, and why.',
     body: 'Click around in it. Every number comes from a history that’s never overwritten, so a correction can’t disagree with the total.',
-    stack: ['Go', 'PostgreSQL', 'TypeScript', 'Next.js', 'React', 'Docker', 'Caddy'],
+    stack: ['Go', 'PostgreSQL', 'TypeScript', 'Next.js', 'React', 'Docker', 'AWS', 'GitHub Actions'],
     note: 'The real pages with made-up people and cards. Saving is off in this copy. Still in development.',
     screens: [['Home', 'index'], ['Wallet', 'wallet'], ['Benefits', 'benefits'], ['Analytics', 'analytics'], ['New cards', 'new-cards']].map(([name, page]) => ({ name, page: `apps/cardfolio/${page}.html` })),
     links: [] },

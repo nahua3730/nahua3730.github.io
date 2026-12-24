@@ -14,7 +14,7 @@ if (easy) {
   $('.ide-file-tab').textContent = 'solution.js';
   $('.session-language-select select').value = 'javascript';
 }
-const size = 300, box = document.createElement('div');
+const size = innerHeight < 560 ? 170 : 300, box = document.createElement('div');
 box.style.cssText = `position:relative;height:${size}px;display:flex;background:#fffaf5`;
 const lines = document.createElement('pre'), code = document.createElement('textarea'), help = document.createElement('button');
 const type = 'font:500 15px/26px ui-monospace,Menlo,monospace;margin:0;padding:14px 0;';
@@ -65,7 +65,8 @@ function run() {
     if (!out.length) return say('Nothing to run', 'Press any keys in the editor first.', false);
     result.textContent = out.join('\n');
     result.hidden = false;
-    return say('It runs', 'That’s the warm-up. Solve Two Sum is there if you want a real one.', true);
+    dispatchEvent(new CustomEvent('ran', { detail: out.join(' ') }));
+    return say('It runs', 'That’s the warm-up.', true);
   }
   say('Running', 'Trying three cases.');
   const source = `onmessage=({data})=>{try{const twoSum=new Function(data.code+'\\n;return twoSum')();postMessage({out:data.cases.map(([args])=>JSON.stringify(twoSum(...structuredClone(args)))??'undefined')})}catch(e){postMessage({error:String(e)})}}`;
@@ -78,6 +79,7 @@ function run() {
     if (data.error) return say('Error', data.error, false);
     const sorted = text => { try { return JSON.stringify(JSON.parse(text).sort((a, b) => a - b)); } catch { return text; } };
     const miss = cases.findIndex(([, want], i) => sorted(data.out[i]) !== JSON.stringify(want)), passed = cases.filter(([, want], i) => sorted(data.out[i]) === JSON.stringify(want)).length;
+    if (miss < 0) dispatchEvent(new Event('solved'));
     if (miss < 0) return say('All 3 tests passed', 'You spotted it: a hash map turns two loops into one.', true);
     say(`${passed} of 3 passed`, `twoSum(${cases[miss][0].map(v => JSON.stringify(v)).join(', ')}) gave ${data.out[miss]}, expected ${JSON.stringify(cases[miss][1])}.`, false);
   };

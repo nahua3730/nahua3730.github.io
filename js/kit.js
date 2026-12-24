@@ -64,41 +64,53 @@ export function stepTweens(dt) {
   }
 }
 
-let audio = null;
+let audio = null, master = null;
 export const sound = { on: false };
-export function beep(frequency = 700, length = 0.07, type = 'square', volume = 0.04) {
-  if (!sound.on) return;
-  audio ??= new AudioContext();
-  audio.resume();
-  const osc = audio.createOscillator(), gain = audio.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(frequency, audio.currentTime);
-  if (type === 'sine') osc.frequency.exponentialRampToValueAtTime(frequency / 3, audio.currentTime + length);
-  gain.gain.setValueAtTime(volume, audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + length);
-  osc.connect(gain).connect(audio.destination);
-  osc.start();
-  osc.stop(audio.currentTime + length);
-}
-let hiss = null;
-function clack() {
-  if (!sound.on) return;
-  audio ??= new AudioContext();
-  audio.resume();
-  if (!hiss) {
-    hiss = audio.createBuffer(1, audio.sampleRate * 0.04, audio.sampleRate);
-    const data = hiss.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / data.length * 7);
+export function speaker() {
+  if (!audio) {
+    audio = new AudioContext({ latencyHint: 0.04 });
+    master = audio.createDynamicsCompressor();
+    Object.entries({ threshold: -14, knee: 12, ratio: 5, attack: 0.004, release: 0.2 }).forEach(([name, value]) => { master[name].value = value; });
+    const trim = audio.createGain();
+    trim.gain.value = 0.62;
+    master.connect(trim).connect(audio.destination);
   }
-  const key = audio.createBufferSource(), tone = audio.createBiquadFilter(), gain = audio.createGain();
-  key.buffer = hiss;
-  key.playbackRate.value = 0.8 + Math.random() * 0.5;
-  tone.type = 'bandpass';
-  tone.frequency.value = 1500 + Math.random() * 1300;
-  tone.Q.value = 0.8;
-  gain.gain.value = 0.22;
-  key.connect(tone).connect(gain).connect(audio.destination);
-  key.start();
+  if (audio.state !== 'running') audio.resume();
+  return { audio, master };
+}
+export function beep(frequency = 700, length = 0.07, type = 'square', volume = 0.04) {
+  if (!sound.on || document.hidden) return;
+  const { audio, master } = speaker(), at = audio.currentTime + 0.01, osc = audio.createOscillator(), gain = audio.createGain();
+  osc.type = type === 'square' ? 'triangle' : type;
+  osc.frequency.setValueAtTime(frequency, at);
+  if (type === 'sine') osc.frequency.exponentialRampToValueAtTime(frequency / 3, at + length);
+  gain.gain.setValueAtTime(0, at);
+  gain.gain.linearRampToValueAtTime(volume, at + 0.008);
+  gain.gain.setTargetAtTime(0, at + 0.008, length / 4);
+  osc.connect(gain).connect(master);
+  osc.start(at);
+  osc.stop(at + length * 2.2 + 0.05);
+}
+let key = null, pressed = 0;
+function clack(element) {
+  if (!sound.on || document.hidden || !element.getClientRects().length) return;
+  const { audio, master } = speaker();
+  if (audio.currentTime < pressed) return;
+  pressed = audio.currentTime + 0.11 + Math.random() * 0.06;
+  if (!key) {
+    key = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.05), audio.sampleRate);
+    const data = key.getChannelData(0);
+    for (let i = 0; i < data.length; i++) { const t = i / data.length; data[i] = (Math.random() * 2 - 1) * Math.min(1, t * 8) * Math.exp(-t * 7) * (1 - t); }
+  }
+  const press = audio.createBufferSource(), tone = audio.createBiquadFilter(), gain = audio.createGain();
+  press.buffer = key;
+  press.playbackRate.value = 0.8 + Math.random() * 0.3;
+  tone.type = 'lowpass';
+  tone.frequency.value = 650 + Math.random() * 250;
+  tone.Q.value = 0.5;
+  gain.gain.value = 0.09;
+  press.connect(tone).connect(gain).connect(master);
+  press.start(audio.currentTime + 0.01);
 }
 const typists = new WeakMap();
 export function typeOut(element, text, quiet = false) {
@@ -120,7 +132,7 @@ export function typeOut(element, text, quiet = false) {
       i++;
       put();
       const letter = text[i - 1];
-      if (!quiet && letter !== ' ') clack();
+      if (!quiet && letter !== ' ') clack(element);
       if (i >= text.length) return end();
       timer = setTimeout(step, '.?!,'.includes(letter) ? 210 : 34 + Math.random() * 34);
     };

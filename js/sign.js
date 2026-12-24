@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { label, font, reduced, beep, tween } from './kit.js';
 
-const words = [
+export const words = [
   { word: 'Hello', hint: 'Start beside my cheek, then swing out.', travel: 0.164, path: [[0.72, 0.22], [0.72, 0.22], [0.74, 0.23], [0.76, 0.23], [0.8, 0.25], [0.85, 0.26], [0.88, 0.27], [0.93, 0.28], [0.97, 0.28], [1.01, 0.28], [1.02, 0.28], [1.04, 0.28]] },
   { word: 'Good', hint: 'Start at my mouth, then bring it down.', travel: 0.187, path: [[0.23, -0.11], [0.23, -0.11], [0.23, -0.13], [0.21, -0.15], [0.21, -0.2], [0.19, -0.25], [0.22, -0.32], [0.23, -0.4], [0.23, -0.44], [0.22, -0.46]] },
   { word: 'Think', hint: 'Come in toward the side of my head.', travel: 0.09, path: [[0.92, 0.17], [0.93, 0.18], [0.93, 0.18], [0.88, 0.2], [0.88, 0.2], [0.82, 0.22], [0.78, 0.24], [0.74, 0.25], [0.71, 0.24]] },
@@ -156,7 +156,7 @@ export function createSign({ renderer, environment, creature, home, glass, say }
   const next = () => { if (state === 'done' && current === words.length - 1) results = []; tween(0.4, back()); begin((current + 1) % words.length); };
   const back = () => { const from = { ...paw }; return t => { paw.x = from.x + (REST.x - from.x) * t; paw.y = from.y + (REST.y - from.y) * t; }; };
 
-  function start(small) {
+  function start(small, resume = false) {
     live = true;
     crop = small;
     creature.group.position.set(0, 0, 0);
@@ -164,11 +164,11 @@ export function createSign({ renderer, environment, creature, home, glass, say }
     studio.add(creature.group);
     creature.group.visible = true;
     Object.assign(paw, REST);
-    results = [];
+    if (!resume || results.filter(Boolean).length === words.length) results = [];
     front.visible = true;
     glass.material.map = page;
     glass.material.needsUpdate = true;
-    begin(0);
+    begin(Math.max(0, words.findIndex((_, i) => !results[i])));
   }
   function stop() {
     if (!live) return;

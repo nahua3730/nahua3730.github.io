@@ -59,6 +59,25 @@ h1{font-size:38px;color:#57557a;padding:0 32px;letter-spacing:-.02em;flex:none}
 #groups summary::-webkit-details-marker{display:none}
 #groups li{padding:10px 0;border-top:1px solid rgb(107 107 138/.2)}
 #groups ul{list-style:none;padding:0 0 8px}
+@media(max-height:420px){
+main{padding:8px 0 74px}
+header{height:52px;padding:0 24px}
+.logo{font-size:29px}
+#save{height:44px}
+#count{display:none}
+#cards{padding:4px 24px 8px;scroll-padding:24px}
+.card{font-size:20px;border-radius:24px;padding:14px 16px}
+#write{width:640px;flex-direction:row;gap:14px;padding:16px 18px}
+#text{font-size:20px}
+#tries button{min-height:44px}
+nav{left:24px;right:24px;bottom:6px}
+nav button{height:54px}
+h1{font-size:26px;padding:0 24px}
+#answer{margin:8px 24px;padding:14px 18px;gap:6px;font-size:16px;max-height:170px}
+#orb{width:96px;height:96px}
+#box{margin:4px 24px 0}
+#answer:not([hidden])~#words{visibility:hidden}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -112,7 +131,7 @@ function keep() {
   const value = $('text').value;
   if (!value.trim()) return;
   clearInterval(typing);
-  add(value);
+  dispatchEvent(new CustomEvent('filed', { detail: add(value) }));
   cards(true);
   $('cards').scrollTo({ left: $('cards').children[1].offsetLeft - 32, behavior: 'instant' });
 }
@@ -144,6 +163,7 @@ $('go').addEventListener('click', () => {
     const found = find($('ask').value);
     $('answer').replaceChildren(...(found.length ? [make('small', 'From your notes'), ...found.map(note => make('p', note.text))] : [make('p', 'Nothing in your notes about that yet.')]));
     $('answer').hidden = false;
+    dispatchEvent(new CustomEvent('found', { detail: found }));
     $('words').replaceChildren($('orb'));
   }, 1300);
 });
