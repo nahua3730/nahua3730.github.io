@@ -12,25 +12,31 @@ h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
 #scene:active{cursor:grabbing}
 
 #home{position:fixed;isolation:isolate;left:max(6vw,24px);top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
-.awake.title #home{opacity:1;visibility:visible;transition:opacity .9s}
-.title #bar,.title #sound{opacity:0;visibility:hidden}
-.awake.title #bar,.awake.title #sound{opacity:1;visibility:visible;transition:opacity .9s}
+.title #home{opacity:1;visibility:visible;z-index:21;transition:none}
+.title #bar{z-index:21}
+.title:not(.awake) #bar{background:none}
+.title:not(.awake) .plot{visibility:hidden}
+.title #sound{opacity:0;visibility:hidden}
+.awake.title #sound{opacity:1;visibility:visible;transition:opacity .9s}
+#start:disabled{background:none;color:var(--cream);padding:0;cursor:default}
 #lids{position:fixed;inset:0;z-index:20;overflow:hidden}
 #lids i{translate:0 calc(var(--way,1)*18vh);position:absolute;left:-15vw;right:-15vw;height:62vh;background:#000}
-#lids i:first-child{top:-6vh;border-radius:0 0 50% 50%/0 0 14vh 14vh}
-#lids i:last-child{--way:-1;bottom:-6vh;border-radius:50% 50% 0 0/14vh 14vh 0 0}
+#lids i:first-child{box-shadow:0 -40vh #000;top:-6vh;border-radius:0 0 50% 50%/0 0 14vh 14vh}
+#lids i:last-child{box-shadow:0 40vh #000;--way:-1;bottom:-6vh;border-radius:50% 50% 0 0/14vh 14vh 0 0}
 .waking #lids i:first-child{animation:lid 3.4s both}
 .waking #lids i:last-child{animation:lid 3.4s both}
 @keyframes lid{0%{translate:0 calc(var(--way,1)*18vh)}14%{translate:0 calc(var(--way,1)*-14vh);animation-timing-function:ease-in}27%{translate:0 calc(var(--way,1)*-1vh)}36%{translate:0 calc(var(--way,1)*-3vh)}58%{translate:0 calc(var(--way,1)*-26vh);animation-timing-function:ease-in}66%{translate:0 calc(var(--way,1)*-9vh);animation-timing-function:ease-out}100%{translate:0 calc(var(--way,1)*-78vh)}}
 .waking #scene{animation:focus 3.8s both}
 @keyframes focus{from{filter:blur(16px) brightness(.5)}45%{filter:blur(11px) brightness(.8)}to{filter:none}}
 .flat #lids{display:none}
-#home h1{position:absolute;left:0;top:26px;font-size:26px;font-weight:650;line-height:1.2;letter-spacing:-.02em}
+#home h1{font-size:44px;font-weight:650;line-height:1.2;letter-spacing:-.02em}
+#home .is{text-shadow:0 0 12px rgb(12 20 30/.9);margin:8px 0 7vh;font-size:20px;max-width:none}
 #home p{margin-top:24px;font-size:21px;line-height:1.4;max-width:20em;text-wrap:pretty}
 #home .who{font-size:clamp(68px,9vw,140px);font-weight:600;line-height:.9;letter-spacing:-.055em;max-width:none;margin:0}
 #home .row{margin-top:34px;pointer-events:auto;align-items:center;gap:26px;max-width:none}
 #home .row button:last-child{background:none;color:inherit;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:.22em}
-.title #home::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgb(12 20 30/.82),rgb(12 20 30/.5) 38%,transparent 66%)}
+.title #home::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s;background:linear-gradient(90deg,rgb(12 20 30/.9),rgb(12 20 30/.68) 38%,transparent 72%)}
+.awake.title #home::before{opacity:1}
 #story,#stick{z-index:1}
 #quests{z-index:4}
 #start,.row button,.row a,.pdf{display:inline-flex;align-items:center;min-height:52px;padding:0 30px;border-radius:99px;background:var(--lamp);color:#1b1206;font-weight:700;font-size:19px;text-decoration:none;transition:scale .15s}
@@ -121,12 +127,39 @@ dialog form button,.paper button{background:#1b1b1b;color:#fff;border-radius:99p
 #contact dd button{min-height:44px;padding:0 8px;font-size:15px;text-decoration:underline;text-underline-offset:.22em}
 #contact form{margin-top:12px}
 
+#work{border:0;border-radius:18px;background:#fff8ea;color:#2b2018;width:min(940px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:40px 44px 34px}
+#work h2{outline:0;font-size:44px;line-height:1;letter-spacing:-.035em;margin-bottom:12px}
+#work header>p:not(.row){font-size:19px;max-width:38em;text-wrap:pretty}
+#work .row>*{min-height:48px;padding:0 22px;font-size:17px}
+#work .row>:not(:first-child){background:#efe2c8;color:#2b2018}
+#work h3{font-size:22px;letter-spacing:-.015em;margin:30px 0 4px}
+#works{list-style:none;margin:0;padding:0}
+#works li{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:start;padding:20px 0;border-bottom:1px solid #dfceb0}
+#works :is(img,video){display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:10px;background:#e8dcc4}
+#works .phone video{object-fit:contain;background:#bcd3ea;aspect-ratio:1}
+#works h4{margin:0 0 4px;font-size:21px;line-height:1.2;letter-spacing:-.015em}
+#works .stack{color:#6b5646;font-size:15px;margin-top:8px}
+#works .links{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:4px}
+#works .links>*{min-height:44px;display:flex;align-items:center;font-weight:650;text-decoration:underline;text-underline-offset:.22em}
+body:not(.running) .aboard{display:none!important}
+#work dl{display:grid;grid-template-columns:1fr auto;gap:6px 20px}
+#work dt{font-weight:650}
+#work form{margin-top:24px}
+@media(max-width:699px){
+  #work{padding:28px 20px 24px}
+  #works li{grid-template-columns:1fr;gap:14px}
+  #work dl{display:block}
+  #work dd{margin-bottom:10px}
+}
+
 #live{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .flat #scene,.flat #sound{display:none}
 
 @media(max-width:699px),(max-width:899px) and (orientation:portrait){
   #home{left:20px;right:20px;justify-content:flex-end;padding-bottom:128px}
-  #home h1{top:14px;font-size:24px}
+  #home h1{font-size:36px}
+  #home .is{margin:6px 0 4vh}
+  #home .is br{display:none}
   #home .who{font-size:70px}
   #home p{font-size:18px;margin-top:14px}
   #home .row{margin-top:20px}
@@ -145,7 +178,8 @@ dialog form button,.paper button{background:#1b1b1b;color:#fff;border-radius:99p
 @media(min-width:700px) and (max-height:480px){
   #bar{padding-top:24px;padding-bottom:6px;gap:18px}
   #bar ul,#bar p{gap:4px 18px}
-  #home h1{top:10px}
+  #home h1{font-size:28px}
+  #home .is{margin:2px 0 14px}
   #home .who{font-size:58px}
   #home p{font-size:16px;margin-top:10px}
   #home .row{margin-top:14px}

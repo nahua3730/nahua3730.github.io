@@ -312,5 +312,7 @@ renderer.setAnimationLoop(now => {
 });
 window.ride = query.has('test') ? { cars, player, scenery, quests, go, get now() { return now_; }, get busy() { return busy; } } : undefined;
 document.body.classList.add('running');
+$('start').textContent = 'Get up';
+$('start').disabled = false;
 if (asked >= 0) { begin(); now_.start(); }
 else wake.eyes();

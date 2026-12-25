@@ -16,6 +16,35 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="ride.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+<link rel="modulepreload" href="vendor/three/three.module.min.js">
+<link rel="modulepreload" href="vendor/three/three.core.min.js">
+<link rel="modulepreload" href="js/apps.js">
+<link rel="modulepreload" href="js/arrival.js">
+<link rel="modulepreload" href="js/blocks.js">
+<link rel="modulepreload" href="js/cab.js">
+<link rel="modulepreload" href="js/carriage.js">
+<link rel="modulepreload" href="js/creature.js">
+<link rel="modulepreload" href="js/crew.js">
+<link rel="modulepreload" href="js/crossing.js">
+<link rel="modulepreload" href="js/devices.js">
+<link rel="modulepreload" href="js/gate.js">
+<link rel="modulepreload" href="js/hands.js">
+<link rel="modulepreload" href="js/kit.js">
+<link rel="modulepreload" href="js/mail.js">
+<link rel="modulepreload" href="js/noise.js">
+<link rel="modulepreload" href="js/pane.js">
+<link rel="modulepreload" href="js/paper.js">
+<link rel="modulepreload" href="js/passengers.js">
+<link rel="modulepreload" href="js/platform.js">
+<link rel="modulepreload" href="js/player.js">
+<link rel="modulepreload" href="js/quests.js">
+<link rel="modulepreload" href="js/quiet.js">
+<link rel="modulepreload" href="js/ride.js">
+<link rel="modulepreload" href="js/scenery.js">
+<link rel="modulepreload" href="js/sign.js">
+<link rel="modulepreload" href="js/start.js">
+<link rel="modulepreload" href="js/wake.js">
+<link rel="modulepreload" href="apps/jotdown/notes.js">
 </head>
 <body class="title">
 <div id="lids" aria-hidden="true"><i></i><i></i></div>
@@ -23,9 +52,10 @@
 
 <main id="home">
   <h1>Na Hua</h1>
+  <p class="is">Computer science at Georgia Tech, class of 2027. <br>Looking for a summer 2027 software engineering internship.</p>
   <p class="who">Who am I?</p>
   <p class="plot">I just woke up on a train platform. I can’t remember my name, or anything I’ve made.</p>
-  <p class="row"><button id="start" type="button">Get up</button><button type="button" data-open="end">Skip the story</button></p>
+  <p class="row"><button id="start" type="button" disabled>Waking up…</button><button type="button" data-open="work">Skip the story</button></p>
 </main>
 
 <details id="quests">
@@ -50,8 +80,8 @@
 
 <nav id="bar" aria-label="Apps and contact">
   <ul>
-    <li><a data-app="talking-fingers" href="clips/talking-fingers.mp4">Talking Fingers</a></li>
-    <li><a data-app="jotdown" href="clips/jotdown-note.mp4">JotDown</a></li>
+    <li><a data-app="talking-fingers" href="https://github.com/gtiosclub/Talking-Fingers">Talking Fingers</a></li>
+    <li><a data-app="jotdown" href="apps/jotdown/index.html">JotDown</a></li>
     <li><a data-app="jobfinder" href="apps/jobfinder/index.html">Job Finder</a></li>
     <li><a data-app="patternlift" href="apps/patternlift/practice-setup.html">PatternLift</a></li>
     <li><a data-app="cardfolio" href="apps/cardfolio/index.html">Cardfolio</a></li>
@@ -92,11 +122,11 @@
     <h3>Work</h3>
     <dl>
       <dt>Review Tailor <span>May to Dec 2026</span></dt>
-      <dd>Software engineering intern. Built the lifecycle email system, PDF and DOCX export from scratch, and passwordless sign-in.</dd>
+      <dd>Software Engineering Intern. Built the lifecycle email system, PDF and DOCX export from scratch, and passwordless sign-in.</dd>
       <dt>Empathy Bytes <span>Jan 2026 to now</span></dt>
-      <dd>Web developer on the 30th anniversary site for the Atlanta 1996 Olympics. Moved the photo gallery into a CMS so editors can update it without code.</dd>
+      <dd>Web Developer on the 30th anniversary site for the Atlanta 1996 Olympics. Moved the photo gallery into a CMS so editors can update it without code.</dd>
       <dt>Georgia Tech iOS Club <span>Aug 2025 to May 2026</span></dt>
-      <dd>iOS developer on Talking Fingers and JotDown. Both are on this train.</dd>
+      <dd>Full Stack iOS Developer on Talking Fingers and JotDown. Both are on this train.</dd>
     </dl>
     <h3>Also made</h3>
     <dl>
@@ -114,6 +144,25 @@
     <p><a href="mailto:nahua3730@gmail.com">nahua3730@gmail.com</a><br><a href="https://www.linkedin.com/in/na-hua">linkedin.com/in/na-hua</a><br><a href="https://github.com/nahua3730">github.com/nahua3730</a></p>
     <form method="dialog"><button>Tear off</button></form>
   </div>
+</dialog>
+
+<dialog id="work" aria-labelledby="work-title">
+  <header>
+    <h2 id="work-title" tabindex="-1" autofocus>Na Hua</h2>
+    <p>I study computer science at Georgia Tech and graduate in December 2027. I build web, iOS and backend software, and I’m looking for a summer 2027 software engineering internship.</p>
+    <p class="row"><a href="Na_Hua_Resume.pdf" download>Download résumé</a><button type="button" data-open="contact">Contact</button><a href="https://github.com/nahua3730" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/na-hua" target="_blank" rel="noopener">LinkedIn</a></p>
+  </header>
+  <h3>Projects</h3>
+  <ol id="works"></ol>
+  <h3>Experience</h3>
+  <dl>
+    <dt>Software Engineering Intern, Review Tailor</dt><dd>May to Dec 2026</dd>
+    <dt>Web Developer, Empathy Bytes</dt><dd>Jan 2026 to now</dd>
+    <dt>Full Stack iOS Developer, Georgia Tech iOS Club</dt><dd>Aug 2025 to May 2026</dd>
+  </dl>
+  <h3>Skills</h3>
+  <p>Python, TypeScript, Java, Go, C, C++, Swift, JavaScript, SQL. React, Next.js, Django, SwiftUI, Node.js, PostgreSQL, Firebase, AWS, Docker, GitHub Actions.</p>
+  <form method="dialog"><button>Close</button></form>
 </dialog>
 
 <dialog id="contact" aria-labelledby="contact-title">

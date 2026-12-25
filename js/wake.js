@@ -20,13 +20,12 @@ export function createWake(ctx, scene) {
     await pause(reduced ? 0 : 700);
     body.classList.add('waking');
     setTimeout(lids, reduced ? 0 : 2900);
-    const lines = [...document.querySelectorAll('#home .who, #home .plot')].map(e => [e, e.textContent]);
+    const lines = [...document.querySelectorAll('#home .plot')].map(e => [e, e.textContent]);
     await pause(reduced ? 0 : 2500);
     body.classList.add('awake');
     if (!body.classList.contains('title')) return;
     turnHint();
     if (reduced) return;
-    lines.slice(1).forEach(([e]) => { e.style.visibility = 'hidden'; });
     for (const [e, text] of lines) { e.style.visibility = ''; await typeOut(e, text); }
   }
   function up() {
